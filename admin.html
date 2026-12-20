@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সুরক্ষিত অ্যাডমিন প্যানেল - ট্রেজার হান্ট</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      color: #222;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #1a237e, #4a148c);
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #fff;
+      padding: 28px;
+      border-radius: 16px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .login-card h2 {
+      color: #1a237e;
+      margin-bottom: 8px;
+    }
+
+    .login-card p {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .login-error {
+      color: #c62828;
+      font-size: 13px;
+      margin-bottom: 10px;
+      min-height: 18px;
+    }
+
+    .header {
+      background: #1a237e;
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .header h1 {
+      font-size: 17px;
+    }
+
+    .admin-meta {
+      font-size: 12px;
+      color: #c5cae9;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.18);
+      padding: 5px 11px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: #e53935;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .main-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid #ddd;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .panel-box {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .panel-box h3 {
+      font-size: 15px;
+      color: #1a237e;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #1a237e;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e8eaf6;
+      color: #1a237e;
+      margin-bottom: 8px;
+    }
+
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    #adminMap {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-hint {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      z-index: 5;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .loot-item {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-left: 4px solid #ff9800;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .loot-item.claimed {
+      border-left-color: #2e7d32;
+      background: #f1f8e9;
+    }
+
+    .loot-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-mini {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-focus { background: #e3f2fd; color: #1565c0; }
+    .btn-delete { background: #ffebee; color: #c62828; }
+
+    @media (max-width: 768px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: 260px 1fr;
+      }
+      .sidebar { order: 2; }
+      .map-wrapper { order: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Firebase Auth অ্যাডমিন লগইন -->
+  <div id="loginOverlay">
+    <div class="login-card">
+      <h2>🔐 অ্যাডমিন লগইন</h2>
+      <p>আপনার Firebase অ্যাকাউন্টের ইমেইল ও পাসওয়ার্ড দিন</p>
+      <input type="email" id="adminEmailInput" placeholder="অ্যাডমিন ইমেইল" />
+      <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড" />
+      <div class="login-error" id="loginError"></div>
+      <button class="btn btn-primary" id="loginBtn" onclick="loginAdmin()">লগইন করুন</button>
+    </div>
+  </div>
+
+  <!-- হেডার -->
+  <div class="header">
+    <div>
+      <h1>🎛️ অ্যাডমিন কন্ট্রোল প্যানেল</h1>
+      <div class="admin-meta" id="adminInfoText">লগইন করা হচ্ছে...</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">🟢 লাইভ লুট: <span id="statActive">0</span></div>
+      <div class="stat-pill">🏆 বিজয়ী: <span id="statClaimed">0</span></div>
+      <button class="logout-btn" onclick="logoutAdmin()">লগআউট</button>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="sidebar">
+      <div class="panel-box">
+        <h3>➕ নতুন লাইভ লুট তৈরি করুন</h3>
+        <div class="form-group">
+          <label>হিডেন ক্লু / ধাঁধা:</label>
+          <textarea id="clueInput" rows="2" placeholder="যেমন: পার্কের ফোয়ারার উত্তর দিকে লাল বেঞ্চের কাছে..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>পুরস্কার (Prize):</label>
+          <input type="text" id="prizeInput" placeholder="যেমন: ৫০০ পয়েন্ট / ৫০% ডিসকাউন্ট কুপন" />
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>কালেক্ট রেডিয়াস (মিটার):</label>
+            <input type="number" id="collectRadiusInput" value="30" />
+          </div>
+          <div class="form-group">
+            <label>ম্যাপ জোন সার্কেল (মিটার):</label>
+            <input type="number" id="zoneRadiusInput" value="180" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-group">
+            <label>Latitude:</label>
+            <input type="number" step="any" id="latInput" placeholder="ম্যাপে ক্লিক করুন" />
+          </div>
+          <div class="form-group">
+            <label>Longitude:</label>
+            <input type="number" step="any" id="lngInput" placeholder="ম্যাপে ক্লিক করুন" />
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="pickMyCurrentLocation()">📍 আমার বর্তমান লোকেশন নিন</button>
+        <button class="btn btn-primary" onclick="publishLoot()">🚀 ইউজারদের ম্যাপে লাইভ করুন</button>
+      </div>
+
+      <div class="panel-box">
+        <h3>🟢 সক্রিয় (Active) লুটসমূহ</h3>
+        <div id="activeList">লোড হচ্ছে...</div>
+      </div>
+
+      <div class="panel-box">
+        <h3>🏆 কালেক্ট হওয়া লুট (বিজয়ীরা)</h3>
+        <div id="claimedList">এখনো কোনো লুট কালেক্ট হয়নি।</div>
+      </div>
+    </div>
+
+    <div class="map-wrapper">
+      <div class="map-hint">👆 ম্যাপের যেকোনো জায়গায় ক্লিক করে লুট লোকেশন সিলেক্ট করুন</div>
+      <div id="adminMap"></div>
+    </div>
+  </div>
+
+  <script>
+    window.mapApiReady = false;
+    window.initMap = function () {
+      window.mapApiReady = true;
+      if (window.bootApp) window.bootApp();
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // ============ এখানে আপনার একই Firebase Config বসান ============
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    // ===============================================================
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const lootsCol = collection(db, "loots");
+
+    let map;
+    let mapReady = false;
+    let currentAdmin = null;
+    let unsubscribeLoots = null;
+    let draftMarker = null;
+    let liveMarkers = [];
+
+    // অ্যাডমিন লগইন
+    window.loginAdmin = async () => {
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const pass = document.getElementById("adminPassInput").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+
+      errEl.textContent = "";
+      if (!email || !pass) {
+        errEl.textContent = "ইমেইল এবং পাসওয়ার্ড দিন!";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "লগইন হচ্ছে...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        errEl.textContent = "❌ লগইন ব্যর্থ: ইমেইল বা পাসওয়ার্ড ভুল।";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "লগইন করুন";
+      }
+    };
+
+    window.logoutAdmin = async () => {
+      await signOut(auth);
+    };
+
+    // Auth স্টেট চেক করা (Anonymous সেশন ইগনোর করবে)
+    onAuthStateChanged(auth, (user) => {
+      if (user && !user.isAnonymous) {
+        currentAdmin = user;
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("adminInfoText").textContent =
+          `লগইন: ${user.email} (UID: ${user.uid})`;
+
+        if (mapReady && !unsubscribeLoots) {
+          listenAllLoots();
+        }
+      } else {
+        currentAdmin = null;
+        document.getElementById("loginOverlay").style.display = "flex";
+        if (unsubscribeLoots) {
+          unsubscribeLoots();
+          unsubscribeLoots = null;
+        }
+      }
+    });
+
+    function bootApp() {
+      map = new google.maps.Map(document.getElementById("adminMap"), {
+        center: { lat: 22.5726, lng: 88.3639 },
+        zoom: 14
+      });
+
+      map.addListener("click", (e) => {
+        setDraftLocation(e.latLng.lat(), e.latLng.lng());
+      });
+
+      mapReady = true;
+      if (currentAdmin && !unsubscribeLoots) {
+        listenAllLoots();
+      }
+    }
+
+    window.bootApp = bootApp;
+    if (window.mapApiReady) bootApp();
+
+    function setDraftLocation(lat, lng) {
+      document.getElementById("latInput").value = lat.toFixed(6);
+      document.getElementById("lngInput").value = lng.toFixed(6);
+
+      if (!draftMarker) {
+        draftMarker = new google.maps.Marker({
+          position: { lat, lng },
+          map: map,
+          title: "নতুন লুট লোকেশন",
+          draggable: true
+        });
+        draftMarker.addListener("dragend", (ev) => {
+          document.getElementById("latInput").value = ev.latLng.lat().toFixed(6);
+          document.getElementById("lngInput").value = ev.latLng.lng().toFixed(6);
+        });
+      } else {
+        draftMarker.setPosition({ lat, lng });
+      }
+    }
+
+    window.pickMyCurrentLocation = () => {
+      if (!navigator.geolocation) return alert("ব্রাউজার GPS সাপোর্ট করে না।");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          setDraftLocation(lat, lng);
+          map.setCenter({ lat, lng });
+          map.setZoom(17);
+        },
+        () => alert("⚠️ বর্তমান লোকেশন পাওয়া যায়নি। ম্যাপে ক্লিক করে সিলেক্ট করুন।")
+      );
+    };
+
+    window.publishLoot = async () => {
+      if (!currentAdmin) return alert("আগে অ্যাডমিন লগইন করুন!");
+      const clue = document.getElementById("clueInput").value.trim();
+      const prize = document.getElementById("prizeInput").value.trim();
+      const collectRadius = parseInt(document.getElementById("collectRadiusInput").value) || 30;
+      const zoneRadius = parseInt(document.getElementById("zoneRadiusInput").value) || 180;
+      const lat = parseFloat(document.getElementById("latInput").value);
+      const lng = parseFloat(document.getElementById("lngInput").value);
+
+      if (!clue || !prize || isNaN(lat) || isNaN(lng)) {
+        return alert("দয়া করে ক্লু, পুরস্কার এবং ম্যাপ থেকে লোকেশন সিলেক্ট করুন!");
+      }
+
+      try {
+        await addDoc(lootsCol, {
+          clue,
+          prize,
+          collectRadius,
+          zoneRadius,
+          lat,
+          lng,
+          status: "active",
+          claimedBy: null,
+          createdAt: serverTimestamp()
+        });
+
+        document.getElementById("clueInput").value = "";
+        document.getElementById("prizeInput").value = "";
+        if (draftMarker) {
+          draftMarker.setMap(null);
+          draftMarker = null;
+        }
+        alert("✅ লুটটি সফলভাবে ইউজারদের ম্যাপে লাইভ হয়েছে!");
+      } catch (err) {
+        alert("❌ পারমিশন এরর (আপনার Admin UID কি Firestore Rules-এ বসানো আছে?): " + err.message);
+      }
+    };
+
+    window.deleteLoot = async (id) => {
+      if (!confirm("আপনি কি নিশ্চিতভাবে এই লুটটি ডিলিট করতে চান?")) return;
+      try {
+        await deleteDoc(doc(db, "loots", id));
+      } catch (err) {
+        alert("❌ ডিলিট করা যায়নি: " + err.message);
+      }
+    };
+
+    window.focusOnMap = (lat, lng) => {
+      map.panTo({ lat, lng });
+      map.setZoom(17);
+    };
+
+    function listenAllLoots() {
+      const q = query(lootsCol, orderBy("createdAt", "desc"), limit(40));
+      unsubscribeLoots = onSnapshot(q, (snapshot) => {
+        const activeItems = [];
+        const claimedItems = [];
+
+        liveMarkers.forEach((m) => m.setMap(null));
+        liveMarkers = [];
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const item = { id: docSnap.id, ...data };
+          if (data.status === "active") {
+            activeItems.push(item);
+
+            const marker = new google.maps.Marker({
+              position: { lat: data.lat, lng: data.lng },
+              map: map,
+              title: data.prize,
+              icon: "https://maps.google.com/mapfiles/ms/icons/green-dot.png"
+            });
+            const circle = new google.maps.Circle({
+              strokeColor: "#ff6d00",
+              strokeWeight: 1.5,
+              fillColor: "#ffb300",
+              fillOpacity: 0.2,
+              map: map,
+              center: { lat: data.lat, lng: data.lng },
+              radius: data.zoneRadius || 180
+            });
+            liveMarkers.push(marker, circle);
+          } else {
+            claimedItems.push(item);
+          }
+        });
+
+        document.getElementById("statActive").textContent = activeItems.length;
+        document.getElementById("statClaimed").textContent = claimedItems.length;
+
+        renderLists(activeItems, claimedItems);
+      });
+    }
+
+    function renderLists(activeItems, claimedItems) {
+      const activeEl = document.getElementById("activeList");
+      const claimedEl = document.getElementById("claimedList");
+
+      if (activeItems.length === 0) {
+        activeEl.innerHTML = "<p style='color:#777;font-size:13px;'>কোনো সক্রিয় লুট নেই।</p>";
+      } else {
+        activeEl.innerHTML = activeItems
+          .map(
+            (item) => `
+          <div class="loot-item">
+            <strong>🎁 ${escapeHtml(item.prize)}</strong><br>
+            <span>${escapeHtml(item.clue)}</span><br>
+            <small style="color:#666;">রেডিয়াস: ${item.collectRadius || 30}m | জোন: ${item.zoneRadius || 180}m</small>
+            <div class="loot-actions">
+              <button class="btn-mini btn-focus" onclick="focusOnMap(${item.lat}, ${item.lng})">🔍 ম্যাপে দেখুন</button>
+              <button class="btn-mini btn-delete" onclick="deleteLoot('${item.id}')">🗑️ ডিলিট</button>
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+
+      if (claimedItems.length === 0) {
+        claimedEl.innerHTML = "<p style='color:#777;font-size:13px;'>এখনো কেউ কোনো লুট কালেক্ট করেনি।</p>";
+      } else {
+        claimedEl.innerHTML = claimedItems
+          .map(
+            (item) => `
+          <div class="loot-item claimed">
+            <strong>🏆 বিজয়ী: ${escapeHtml(item.claimedBy)}</strong><br>
+            <span>পুরস্কার: <b>${escapeHtml(item.prize)}</b></span><br>
+            <small style="color:#555;">ক্লু: ${escapeHtml(item.clue)}</small>
+            <div class="loot-actions">
+              <button class="btn-mini btn-delete" onclick="deleteLoot('${item.id}')">🗑️ মুছুন</button>
+            </div>
+          </div>`
+          )
+          .join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+  </script>
+
+  <!-- এখানে আপনার Google Maps API Key বসান -->
+  <script async src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"></script>
+</body>
+</html>
