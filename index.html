@@ -308,16 +308,16 @@
       limit,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-rules_version = '2';
-
-// Deny read/write access to all users under any conditions
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if ture;
-    }
-  }
-}
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDmJRljKYr8GZIyhxU0VdvmCftFd2e6jWU",
+  authDomain: "treasure-hunt-game-2386f.firebaseapp.com",
+  projectId: "treasure-hunt-game-2386f",
+  storageBucket: "treasure-hunt-game-2386f.firebasestorage.app",
+  messagingSenderId: "112628253650",
+  appId: "1:112628253650:web:563fcff8e85c9fa65bfe0b",
+  measurementId: "G-DV1SFS7B05"
+};
 
     // ==========================================================
 
