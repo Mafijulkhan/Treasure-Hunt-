@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>লাইভ ট্রেজার হান্ট - গেম</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #121212;
+    }
+
+    #map {
+      width: 100%;
+      height: 100dvh;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #4a148c, #7b1fa2);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .top-left h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .player-tag {
+      font-size: 12px;
+      color: #ffd54f;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .clue-card {
+      position: fixed;
+      top: 64px;
+      left: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 12px 14px;
+      z-index: 10;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      border-left: 5px solid #ff9800;
+    }
+
+    .clue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .clue-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #e65100;
+    }
+
+    .loot-count-badge {
+      background: #4a148c;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    .clue-text {
+      font-size: 14px;
+      color: #222;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .prize-line {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1565c0;
+      margin-bottom: 6px;
+    }
+
+    .status-line {
+      font-size: 13px;
+      font-weight: 700;
+      padding-top: 6px;
+      border-top: 1px solid #e0e0e0;
+      color: #4a148c;
+    }
+
+    .status-error { color: #d32f2f; }
+    .status-ready { color: #2e7d32; }
+
+    .bottom-action {
+      position: fixed;
+      bottom: 20px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+    }
+
+    #collectBtn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      background: #9e9e9e;
+      cursor: not-allowed;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s ease;
+    }
+
+    #collectBtn.active {
+      background: linear-gradient(135deg, #ff6d00, #ff9100);
+      cursor: pointer;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 30;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-box h2 {
+      font-size: 18px;
+      color: #4a148c;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: #4a148c;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: #e0e0e0;
+      color: #333;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .winner-item {
+      background: #f5f5f5;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border-left: 4px solid #2e7d32;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <h1>🗺️ লাইভ ট্রেজার হান্ট</h1>
+      <div class="player-tag" onclick="openNameModal()">👤 <span id="playerNameDisplay">...</span> (নাম বদলান)</div>
+    </div>
+    <button class="icon-btn" onclick="openWinnersModal()">🏆 বিজয়ীরা</button>
+  </div>
+
+  <div class="clue-card">
+    <div class="clue-header">
+      <div class="clue-title">💡 সবচেয়ে কাছের হিডেন লুট</div>
+      <div class="loot-count-badge">লাইভ লুট: <span id="activeLootCount">0</span></div>
+    </div>
+    <div class="clue-text" id="clueText">নিরাপদ কানেকশন তৈরি হচ্ছে...</div>
+    <div class="prize-line" id="prizeText"></div>
+    <div class="status-line" id="statusText">📡 GPS ও Auth চেক করা হচ্ছে...</div>
+  </div>
+
+  <div id="map"></div>
+
+  <div class="bottom-action">
+    <button id="collectBtn" disabled onclick="collectNearestLoot()">অপেক্ষা করুন...</button>
+  </div>
+
+  <div class="modal-overlay" id="nameModal">
+    <div class="modal-box">
+      <h2>🎮 গেমে স্বাগতম!</h2>
+      <div class="form-group">
+        <label>আপনার প্লেয়ার নাম লিখুন (সর্বোচ্চ ৪০ অক্ষর):</label>
+        <input type="text" id="playerNameInput" maxlength="40" placeholder="যেমন: অমিত_গেমার" />
+      </div>
+      <button class="btn-primary" onclick="savePlayerName()">খেলা শুরু করুন</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-box" style="text-align: center;">
+      <h2 style="color: #2e7d32;">🎉 অভিনন্দন! লুট আপনার!</h2>
+      <p id="winMessage" style="font-size: 15px; color: #333; margin: 14px 0; line-height: 1.5;"></p>
+      <button class="btn-primary" onclick="closeModal('winModal')">দারুণ!</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="winnersModal">
+    <div class="modal-box">
+      <h2>🏆 লাইভ বিজয়ী তালিকা</h2>
+      <div id="winnersList">এখনো কেউ লুট জিতেনি।</div>
+      <button class="btn-secondary" onclick="closeModal('winnersModal')">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <script>
+    window.mapApiReady = false;
+    window.initMap = function () {
+      window.mapApiReady = true;
+      if (window.bootApp) window.bootApp();
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      onSnapshot,
+      runTransaction,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // ============ এখানে আপনার Firebase Config বসান ============
+    const firebaseConfig = {
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+    // ==========================================================
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const lootsCol = collection(db, "loots");
+
+    let currentUser = null;
+    let mapReady = false;
+    let lootsListening = false;
+
+    let map;
+    let playerMarker = null;
+    let playerLat = null;
+    let playerLng = null;
+    let activeLoots = [];
+    let claimedLoots = [];
+    let nearestLoot = null;
+    let nearestDistance = null;
+    let mapOverlays = [];
+    let lastPos = null;
+    let lastTime = null;
+    let suspiciousJump = false;
+
+    let playerName = localStorage.getItem("th_player_name") || "";
+    const playerNameDisplay = document.getElementById("playerNameDisplay");
+
+    if (!playerName) {
+      document.getElementById("nameModal").style.display = "flex";
+    } else {
+      playerNameDisplay.textContent = playerName;
+    }
+
+    window.openNameModal = () => {
+      document.getElementById("playerNameInput").value = playerName;
+      document.getElementById("nameModal").style.display = "flex";
+    };
+
+    window.savePlayerName = () => {
+      const val = document.getElementById("playerNameInput").value.trim().slice(0, 40);
+      if (!val) return alert("দয়া করে একটি নাম লিখুন!");
+      playerName = val;
+      localStorage.setItem("th_player_name", playerName);
+      playerNameDisplay.textContent = playerName;
+      closeModal("nameModal");
+    };
+
+    window.closeModal = (id) => {
+      document.getElementById(id).style.display = "none";
+    };
+
+    window.openWinnersModal = () => {
+      const listEl = document.getElementById("winnersList");
+      if (claimedLoots.length === 0) {
+        listEl.innerHTML = "<p style='text-align:center;color:#666;'>এখনো কেউ কোনো লুট জিতেনি।</p>";
+      } else {
+        listEl.innerHTML = claimedLoots
+          .map(
+            (l) => `
+          <div class="winner-item">
+            <strong>🏆 ${escapeHtml(l.claimedBy)}</strong> জিতেছেন: <b>${escapeHtml(l.prize)}</b><br>
+            <small style="color:#666;">ক্লু: ${escapeHtml(l.clue)}</small>
+          </div>`
+          )
+          .join("");
+      }
+      document.getElementById("winnersModal").style.display = "flex";
+    };
+
+    // Firebase Anonymous Auth পরিচালনা
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        if (mapReady && !lootsListening) {
+          listenToLiveLoots();
+        }
+      } else {
+        signInAnonymously(auth).catch((err) => {
+          document.getElementById("statusText").textContent =
+            "❌ Anonymous Auth চালু করা নেই: " + err.message;
+          document.getElementById("statusText").className = "status-line status-error";
+        });
+      }
+    });
+
+    function bootApp() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        center: { lat: 22.5726, lng: 88.3639 },
+        zoom: 15,
+        disableDefaultUI: true,
+        zoomControl: true
+      });
+
+      mapReady = true;
+      startGPSTracking();
+
+      if (currentUser && !lootsListening) {
+        listenToLiveLoots();
+      }
+    }
+
+    window.bootApp = bootApp;
+    if (window.mapApiReady) bootApp();
+
+    function listenToLiveLoots() {
+      lootsListening = true;
+      const q = query(lootsCol, orderBy("createdAt", "desc"), limit(30));
+      onSnapshot(
+        q,
+        (snapshot) => {
+          activeLoots = [];
+          claimedLoots = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const item = { id: docSnap.id, ...data };
+            if (data.status === "active") {
+              activeLoots.push(item);
+            } else if (data.status === "claimed") {
+              claimedLoots.push(item);
+            }
+          });
+
+          document.getElementById("activeLootCount").textContent = activeLoots.length;
+          updateGameUIAndMap();
+        },
+        (err) => {
+          document.getElementById("statusText").textContent =
+            "❌ ডাটাবেস পারমিশন এরর: " + err.message;
+          document.getElementById("statusText").className = "status-line status-error";
+        }
+      );
+    }
+
+    function startGPSTracking() {
+      const statusEl = document.getElementById("statusText");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "❌ আপনার ব্রাউজার GPS সাপোর্ট করে না।";
+        return;
+      }
+
+      navigator.geolocation.watchPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const now = Date.now();
+
+          if (lastPos && lastTime) {
+            const movedDist = getDistanceMeters(lastPos.lat, lastPos.lng, lat, lng);
+            const timeDiffSec = (now - lastTime) / 1000;
+            if (timeDiffSec > 0 && movedDist > 100 && movedDist / timeDiffSec > 60) {
+              suspiciousJump = true;
+              statusEl.textContent = "⚠️ অস্বাভাবিক লোকেশন পরিবর্তন শনাক্ত হয়েছে!";
+              statusEl.className = "status-line status-error";
+              return;
+            }
+          }
+          suspiciousJump = false;
+          lastPos = { lat, lng };
+          lastTime = now;
+
+          playerLat = lat;
+          playerLng = lng;
+          const playerPos = { lat, lng };
+
+          if (!playerMarker) {
+            playerMarker = new google.maps.Marker({
+              position: playerPos,
+              map: map,
+              title: "আপনি",
+              icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 9,
+                fillColor: "#2979ff",
+                fillOpacity: 1,
+                strokeColor: "#ffffff",
+                strokeWeight: 3
+              }
+            });
+            map.setCenter(playerPos);
+          } else {
+            playerMarker.setPosition(playerPos);
+          }
+
+          updateGameUIAndMap();
+        },
+        (err) => {
+          statusEl.className = "status-line status-error";
+          statusEl.textContent =
+            err.code === err.PERMISSION_DENIED
+              ? "❌ লোকেশন পারমিশন Allow করুন।"
+              : "⚠️ GPS পাওয়া যাচ্ছে না (HTTPS প্রয়োজন)।";
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      );
+    }
+
+    function updateGameUIAndMap() {
+      const clueEl = document.getElementById("clueText");
+      const prizeEl = document.getElementById("prizeText");
+      const statusEl = document.getElementById("statusText");
+      const collectBtn = document.getElementById("collectBtn");
+
+      mapOverlays.forEach((o) => o.setMap(null));
+      mapOverlays = [];
+
+      if (activeLoots.length === 0) {
+        nearestLoot = null;
+        nearestDistance = null;
+        clueEl.textContent = "এই মুহূর্তে কোনো লাইভ গেম চলছে না। অ্যাডমিন নতুন লুট দিলে এখানে দেখা যাবে!";
+        prizeEl.textContent = "";
+        statusEl.textContent = "⏳ নতুন গেমের অপেক্ষায়...";
+        statusEl.className = "status-line";
+        collectBtn.disabled = true;
+        collectBtn.classList.remove("active");
+        collectBtn.textContent = "কোনো লাইভ লুট নেই";
+        return;
+      }
+
+      nearestLoot = activeLoots[0];
+      nearestDistance = Infinity;
+
+      activeLoots.forEach((loot) => {
+        const zoneRadius = loot.zoneRadius || 180;
+        const collectRadius = loot.collectRadius || 30;
+
+        const circle = new google.maps.Circle({
+          strokeColor: "#ff6d00",
+          strokeOpacity: 0.85,
+          strokeWeight: 2,
+          fillColor: "#ffb300",
+          fillOpacity: 0.22,
+          map: map,
+          center: { lat: loot.lat, lng: loot.lng },
+          radius: zoneRadius
+        });
+        mapOverlays.push(circle);
+
+        if (playerLat !== null && playerLng !== null) {
+          const d = getDistanceMeters(playerLat, playerLng, loot.lat, loot.lng);
+          if (d < nearestDistance) {
+            nearestDistance = d;
+            nearestLoot = loot;
+          }
+          if (d <= collectRadius) {
+            const pin = new google.maps.Marker({
+              position: { lat: loot.lat, lng: loot.lng },
+              map: map,
+              title: loot.prize,
+              animation: google.maps.Animation.BOUNCE
+            });
+            mapOverlays.push(pin);
+          }
+        }
+      });
+
+      const targetRadius = nearestLoot.collectRadius || 30;
+      clueEl.textContent = nearestLoot.clue;
+      prizeEl.textContent = `🎁 পুরস্কার: ${nearestLoot.prize}`;
+
+      if (playerLat === null) {
+        statusEl.textContent = "📡 আপনার GPS লোকেশন খোঁজা হচ্ছে...";
+        return;
+      }
+
+      if (!suspiciousJump && nearestDistance <= targetRadius) {
+        statusEl.textContent = `✅ দারুণ! লুটের খুব কাছে (${nearestDistance.toFixed(1)} মিটার)`;
+        statusEl.className = "status-line status-ready";
+        collectBtn.disabled = false;
+        collectBtn.classList.add("active");
+        collectBtn.textContent = "🎁 গিফট / লুট কালেক্ট করুন!";
+      } else {
+        statusEl.textContent = `📍 সবচেয়ে কাছের লুট: ${nearestDistance.toFixed(1)} মিটার দূরে`;
+        statusEl.className = "status-line";
+        collectBtn.disabled = true;
+        collectBtn.classList.remove("active");
+        collectBtn.textContent = `আরও কাছে যান (${targetRadius} মিটারের মধ্যে)`;
+      }
+    }
+
+    window.collectNearestLoot = async () => {
+      if (!currentUser || !nearestLoot || suspiciousJump) return;
+      if (!playerName) {
+        openNameModal();
+        return;
+      }
+      const targetRadius = nearestLoot.collectRadius || 30;
+      if (nearestDistance === null || nearestDistance > targetRadius) return;
+
+      const collectBtn = document.getElementById("collectBtn");
+      collectBtn.disabled = true;
+      collectBtn.classList.remove("active");
+      collectBtn.textContent = "⏳ ভেরিফাই করা হচ্ছে...";
+
+      const lootRef = doc(db, "loots", nearestLoot.id);
+
+      try {
+        const wonPrize = await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(lootRef);
+          if (!snap.exists()) throw new Error("NOT_FOUND");
+          const data = snap.data();
+          if (data.status !== "active") {
+            throw new Error("CLAIMED_BY:" + (data.claimedBy || "অন্য কেউ"));
+          }
+
+          transaction.update(lootRef, {
+            status: "claimed",
+            claimedBy: playerName.slice(0, 40),
+            claimedByUid: currentUser.uid,
+            claimedAt: serverTimestamp()
+          });
+          return data.prize;
+        });
+
+        document.getElementById("winMessage").innerHTML =
+          `অভিনন্দন <strong>${escapeHtml(playerName)}</strong>!<br>আপনি সবার আগে পৌঁছে <strong>${escapeHtml(wonPrize)}</strong> জিতে নিয়েছেন! 🏆`;
+        document.getElementById("winModal").style.display = "flex";
+      } catch (err) {
+        if (err.message.startsWith("CLAIMED_BY:")) {
+          const winner = err.message.split("CLAIMED_BY:")[1];
+          alert(`😢 ইস! "${winner}" মাত্রই এই লুটটি নিয়ে নিয়েছেন!`);
+        } else {
+          alert("❌ সমস্যা হয়েছে: " + err.message);
+        }
+      }
+    };
+
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+  </script>
+
+  <!-- এখানে আপনার Google Maps API Key বসান -->
+  <script async src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&callback=initMap"></script>
+</body>
+</html>
